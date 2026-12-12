@@ -3,7 +3,7 @@ name: Auto Update Custom M3U
 on:
   schedule:
     # Runs automatically every 6 hours
-    - cron: '0 */6 * * *'
+    - cron: '5 */12 * * *'
   workflow_dispatch: # Allows manual trigger button
 
 permissions:
