@@ -1,0 +1,140 @@
+# ==============================================================================
+# Upstream IPTV Source Playlists (Add 1, 2, 3 or any number of M3U sources)
+# ==============================================================================
+SOURCE,https://iptv-org.github.io/iptv/languages/tel.m3u
+SOURCE,https://iptv-org.github.io/iptv/countries/in.m3u
+SOURCE,https://iptv-org.github.io/iptv/categories/sports.m3u
+SOURCE,https://iptv-org.github.io/iptv/index.m3u
+
+# ==============================================================================
+# Target Channels List (Group, Channel Name)
+# NOTE: No manual stream URLs needed! Python workflow auto-matches & deduplicates.
+# ==============================================================================
+Group,Channel Name
+
+# --- Sports Channels ---
+Sports Channels,Star Sports 1 Telugu
+Sports Channels,Star Sports 1 Telugu HD
+Sports Channels,Star Sports 2 Telugu
+Sports Channels,Star Sports 2 Telugu HD
+Sports Channels,Star Sports 3 Telugu
+Sports Channels,Star Sports 3 Telugu HD
+Sports Channels,Star Sports 4 Telugu
+Sports Channels,Star Sports 4 Telugu HD
+Sports Channels,Sony Sports Ten 4 HD (Telugu)
+Sports Channels,Star Sports 1 Hindi
+Sports Channels,Star Sports First
+Sports Channels,Sony Sports Ten 1 HD
+Sports Channels,Sony Sports Ten 2 HD
+Sports Channels,Sony Sports Ten 3 HD
+Sports Channels,Sony Sports Ten 5 HD
+Sports Channels,Sports18
+Sports Channels,Eurosport
+Sports Channels,beIN SPORTS XTRA
+
+# --- Entertainment (Telugu) ---
+Entertainment Group,Star Maa HD
+Entertainment Group,Star Maa
+Entertainment Group,Zee Telugu HD
+Entertainment Group,Zee Telugu
+Entertainment Group,Sun Gemini
+Entertainment Group,Sun Gemini HD
+Entertainment Group,ETV Telugu HD
+Entertainment Group,ETV Plus
+Entertainment Group,ETV Josh
+Entertainment Group,ETV Comedy
+Entertainment Group,DD Saptagiri
+
+# --- Movies & Music (Telugu) ---
+Movies & Music (Telugu),Star Maa Movies HD
+Movies & Music (Telugu),Gemini Movies HD
+Movies & Music (Telugu),Zee Cinemalu HD
+Movies & Music (Telugu),ETV Cinema
+Movies & Music (Telugu),ETV Cinema HD
+Movies & Music (Telugu),Tolly TV
+Movies & Music (Telugu),Gemini Music
+Movies & Music (Telugu),Gemini Music HD
+Movies & Music (Telugu),Sun Gemini Music
+Movies & Music (Telugu),Sun Gemini Music HD
+Movies & Music (Telugu),Sun Music
+Movies & Music (Telugu),Sun Music (Telugu)
+Movies & Music (Telugu),ETV Music
+Movies & Music (Telugu),ETV Beats
+Movies & Music (Telugu),Raj Musix Telugu
+
+# --- English Movies ---
+English Movie Group,HBO (United States)
+English Movie Group,HBO Hits
+English Movie Group,Sony Pix HD
+English Movie Group,Star Movies
+English Movie Group,Movies Now
+English Movie Group,Cinemax (United States) West
+English Movie Group,AMC (United States)
+English Movie Group,Action 24
+English Movie Group,Studio One +
+
+# --- Music Channels ---
+Music Group,9XM
+Music Group,B4U Music
+Music Group,Mastiii
+Music Group,Zing
+Music Group,Music India
+Music Group,VH1
+Music Group,1HD Music Television
+Music Group,4everMusic
+Music Group,7 RadioVisione
+
+# --- News (Telugu) ---
+News Group,TV9 Telugu
+News Group,NTV Telugu
+News Group,Sakshi TV
+News Group,ABN Andhra Jyoti
+News Group,TV5 News
+News Group,ETV Andhra Pradesh
+News Group,10 TV
+News Group,Zee Telugu News
+News Group,ETV News
+News Group,INews
+News Group,Prime9 News
+News Group,Mahaa News
+
+# --- Kids & Animation ---
+Kids / Animation,Cartoon Network (India)
+Kids / Animation,Cartoon Network (Telugu)
+Kids / Animation,Nickelodeon (India)
+Kids / Animation,Nickelodeon (Telugu)
+Kids / Animation,Sonic
+Kids / Animation,Sonic (Telugu)
+Kids / Animation,Disney Channel (India) HD
+Kids / Animation,Disney Channel (Telugu)
+Kids / Animation,Disney Junior (India)
+Kids / Animation,Hungama TV
+Kids / Animation,Hungama TV (Telugu)
+Kids / Animation,Super Hungama
+Kids / Animation,Discovery Kids
+Kids / Animation,Discovery Kids (Telugu)
+Kids / Animation,ETV Bal Bharat
+Kids / Animation,ETV Bal Bharat Telugu
+Kids / Animation,Sony Yay!
+Kids / Animation,Sony Yay! (Telugu)
+
+# --- Religious & Devotional ---
+Religious Group,Bhakthi TV
+Religious Group,SVBC
+Religious Group,SVBC 2 (Tamil/Telugu)
+Religious Group,Hindu Dharmam
+Religious Group,Mahaa Bhakti
+Religious Group,Aastha Telugu
+Religious Group,PMC Telugu
+Religious Group,CVR OM Spiritual
+
+# --- Documentaries ---
+Documentary Group,National Geographic (India)
+Documentary Group,National Geographic (Telugu)
+Documentary Group,National Geographic Wild (India) HD
+Documentary Group,Discovery Channel (India)
+Documentary Group,Discovery Channel (Telugu)
+Documentary Group,Sony BBC Earth HD
+Documentary Group,Sony BBC Earth (Telugu)
+Documentary Group,History TV18
+Documentary Group,History TV18 (Telugu)

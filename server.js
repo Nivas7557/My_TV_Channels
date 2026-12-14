@@ -378,10 +378,20 @@ app.get('/Custom_Playlist.m3u', async (req, res) => {
 
 // Serve Channels.txt or Channels.csv directly
 app.get('/Channels.txt', (req, res) => {
-  const activeFile = getAvailableInputFile();
+  const activeFile = path.join(__dirname, 'Channels.txt');
   if (fs.existsSync(activeFile)) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.sendFile(activeFile);
+  } else {
+    res.status(404).send('');
+  }
+});
+
+app.get('/Channels.csv', (req, res) => {
+  const csvFile = path.join(__dirname, 'Channels.csv');
+  if (fs.existsSync(csvFile)) {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.sendFile(csvFile);
   } else {
     res.status(404).send('');
   }
