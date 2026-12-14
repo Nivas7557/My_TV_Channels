@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100 select-none">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My TV Channels & IPTV Player</title>
+    <meta name="description" content="Customized playlist of selected TV channels and live IPTV player with Android TV leanback mode.">
+    <meta property="og:title" content="My TV Channels & IPTV Player">
+    <meta property="og:description" content="Customized playlist of selected TV channels and live IPTV player with Android TV leanback mode.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- HLS.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f3ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            accent: '#06b6d4',
+                            pink: '#ec4899',
+                            glow: '#3b82f6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.7);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.9);
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35);
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            50% { transform: scale(1.15); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.9; }
+        }
+        .live-dot {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: flex;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Mini-player */
+        .video-mini-player {
+            position: fixed !important;
+            z-index: 60 !important;
+            width: 30vw !important;
+            height: 40vh !important;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(99, 102, 241, 0.5) !important;
+            border-color: rgba(99, 102, 241, 0.9) !important;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            cursor: pointer;
+        }
+
+        .video-mini-player.pos-top-right { top: 1rem !important; right: 1rem !important; }
+        .video-mini-player.pos-top-left { top: 1rem !important; left: 1rem !important; }
+        .video-mini-player.pos-bottom-right { bottom: 1rem !important; right: 1rem !important; }
+        .video-mini-player.pos-bottom-left { bottom: 1rem !important; left: 1rem !important; }
+
+        .video-mini-player .absolute.inset-x-0,
+        .video-mini-player .absolute.top-3 { display: none !important; }
+        .preview-label-tag { display: none; }
+        .video-mini-player .preview-label-tag { display: flex !important; }
+
+        /* Android TV Remote Focus & Leanback Layout Styles */
+        body.tv-mode-active {
+            font-size: 115%;
+            background: #020617;
+        }
+        body.tv-mode-active #mainSidebar {
+            width: 80px;
+        }
+        body.tv-mode-active #mainSidebar .nav-item span,
+        body.tv-mode-active #mainSidebar .text-[10px],
+        body.tv-mode-active #mainSidebar .truncate {
+            display: none;
+        }
+        body.tv-mode-active #mainSidebar .nav-item {
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .tv-focused {
+            outline: 4px solid #6366f1 !important;
+            outline-offset: 3px !important;
+            background-color: rgba(99, 102, 241, 0.35) !important;
+            transform: scale(1.04) !important;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.7) !important;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans bg-slate-950 text-slate-100 overflow-hidden antialiased">
+
+    <!-- Top App Navigation Header -->
+    <header class="h-16 glass-panel z-40 flex items-center justify-between px-4 lg:px-6 shrink-0 border-b border-slate-800/85">
+        <div class="flex items-center space-x-4">
+            <button id="mobileSidebarToggle" class="lg:hidden text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-accent to-brand-pink p-0.5 shadow-lg shadow-indigo-500/20 flex items-center justify-center">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                        <i data-lucide="tv-remote" class="w-5 h-5 text-brand-accent"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-base font-extrabold tracking-wide bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent leading-none">
+                            STREAMVUE <span class="text-brand-accent">MAX</span>
+                        </h1>
+                        <span id="appModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-600/30 text-brand-accent border border-brand-accent/30 tracking-wider">WEB MODE</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5 flex items-center space-x-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+                        <span id="headerStatusText">Engine Ready</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center flex-1 max-w-md mx-8 relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="globalSearchInput" placeholder="Search Channels, Movies, Categories..." 
+                class="w-full pl-10 pr-10 py-2 bg-slate-900/90 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <!-- IMMERSIVE MODE TOGGLE -->
+            <button id="toggleAppModeBtn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-xl text-xs font-bold transition flex items-center space-x-2 shadow-lg">
+                <i data-lucide="tv" class="w-4 h-4 text-brand-accent" id="modeIcon"></i>
+                <span id="modeToggleText">Switch to Android TV App</span>
+            </button>
+            <button id="openPlaylistModalBtn" class="px-3 py-2 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white rounded-xl text-xs font-semibold shadow-lg shadow-brand-600/20 transition flex items-center space-x-2">
+                <i data-lucide="list-plus" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Add Playlist</span>
+            </button>
+            <button id="loadCustomChannelsBtn" class="px-3 py-2 bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/40 text-brand-accent text-xs font-semibold rounded-xl transition flex items-center space-x-1.5" title="Load My_TV Custom Playlist">
+                <i data-lucide="radio" class="w-4 h-4 text-brand-accent"></i>
+                <span class="hidden sm:inline">My Playlist</span>
+            </button>
+            <button id="loadDemoChannelsBtn" class="px-3 py-2 bg-slate-800/80 hover:bg-brand-600/20 border border-brand-500/30 text-slate-300 hover:text-brand-accent text-xs font-semibold rounded-xl transition flex items-center space-x-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-brand-accent"></i>
+                <span class="hidden sm:inline">Demo</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- App Body Layout -->
+    <div class="flex-1 flex overflow-hidden relative">
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="mainSidebar" class="fixed lg:relative inset-y-0 left-0 z-50 w-64 glass-panel flex flex-col transition-all duration-300 transform -translate-x-full lg:translate-x-0 border-r border-slate-800/80 shrink-0">
+            <div class="p-4 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2 sidebar-label">Navigation</div>
+                <button data-target-view="view-home" class="nav-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-500 shrink-0"></i>
+                    <span>Dashboard Home</span>
+                </button>
+                <button data-target-view="view-livetv" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="tv" class="w-4 h-4 text-brand-accent shrink-0"></i>
+                    <span>Live TV Streams</span>
+                    <span id="badgeLiveCount" class="ml-auto text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-accent font-semibold">0</span>
+                </button>
+                <button data-target-view="view-movies" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="film" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span>Movies (VOD)</span>
+                </button>
+                <button data-target-view="view-series" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="clapperboard" class="w-4 h-4 text-brand-pink shrink-0"></i>
+                    <span>TV Series</span>
+                </button>
+                <button data-target-view="view-favorites" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="heart" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                    <span>Favorites</span>
+                    <span id="badgeFavCount" class="ml-auto text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-semibold">0</span>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-1 border-t border-slate-800/80">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2 sidebar-label">Management</div>
+                <button data-target-view="view-playlist-mgr" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="database" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <span>M3U Manager</span>
+                </button>
+                <button data-target-view="view-settings" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
+                    <i data-lucide="settings" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    <span>Player Settings</span>
+                </button>
+            </div>
+
+            <div class="mt-auto p-4 border-t border-slate-800/80 bg-slate-950/40 sidebar-footer">
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-200">
+                        <span class="truncate" id="activePlaylistName">Default Playlist</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 font-mono space-y-0.5">
+                        <div class="flex justify-between"><span>Channels:</span><span id="sideTotalChan">0</span></div>
+                        <div class="flex justify-between"><span>Categories:</span><span id="sideTotalCat">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- View Containers -->
+        <div class="flex-1 overflow-y-auto bg-slate-950/90 relative">
+            
+            <!-- VIEW 1: HOME DASHBOARD -->
+            <section id="view-home" class="view-section active flex-col p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
+                <div class="relative w-full rounded-3xl overflow-hidden glass-panel p-6 sm:p-8 border border-slate-800 bg-gradient-to-r from-brand-900/40 via-slate-900 to-slate-950 flex flex-col justify-end min-h-[220px]">
+                    <div class="relative z-10 max-w-2xl space-y-3">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-500/20 text-brand-accent border border-brand-accent/30 tracking-wider uppercase">IPTV Smarters & Tivimate Engine</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Stream Live TV, VOD Movies & Series Anywhere</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Switch seamlessly between Web Dashboard mode and Android TV Leanback app mode for full D-pad remote controller support.</p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="switchView('view-livetv')" class="px-5 py-2.5 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white rounded-xl text-xs font-bold shadow-xl shadow-brand-600/30 transition flex items-center space-x-2">
+                                <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                                <span>Browse Live TV</span>
+                            </button>
+                            <button onclick="toggleAppMode()" class="px-5 py-2.5 bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition flex items-center space-x-2">
+                                <i data-lucide="tv" class="w-4 h-4 text-brand-accent"></i>
+                                <span>Enable Android TV App UI</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playlist Summary Banner -->
+                <div id="playlistSummaryBanner" class="hidden glass-panel p-5 rounded-2xl border border-brand-500/40 bg-gradient-to-r from-brand-950/80 to-slate-900 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-extrabold text-white" id="summaryBannerTitle">Playlist Loaded Successfully</h4>
+                                <p class="text-xs text-slate-300" id="summaryBannerSub">Imported channels count summary</p>
+                            </div>
+                        </div>
+                        <button onclick="switchView('view-livetv')" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5">
+                            <span>View Channels</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-xs font-mono">
+                        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Total Loaded: </span><span id="sumTotal" class="font-bold text-brand-accent">0</span></div>
+                        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Live TV: </span><span id="sumLive" class="font-bold text-emerald-400">0</span></div>
+                        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Movies VOD: </span><span id="sumMovies" class="font-bold text-indigo-400">0</span></div>
+                        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Categories: </span><span id="sumCategories" class="font-bold text-amber-400">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card rounded-2xl p-4 border border-slate-800 flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-600/20 text-brand-500 flex items-center justify-center shrink-0"><i data-lucide="tv" class="w-5 h-5"></i></div>
+                        <div><div class="text-xl font-extrabold text-white" id="statLiveCount">0</div><div class="text-[11px] text-slate-400">Live Channels</div></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 border border-slate-800 flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="film" class="w-5 h-5"></i></div>
+                        <div><div class="text-xl font-extrabold text-white" id="statMoviesCount">0</div><div class="text-[11px] text-slate-400">Movies VOD</div></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 border border-slate-800 flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-pink/20 text-brand-pink flex items-center justify-center shrink-0"><i data-lucide="clapperboard" class="w-5 h-5"></i></div>
+                        <div><div class="text-xl font-extrabold text-white" id="statSeriesCount">0</div><div class="text-[11px] text-slate-400">TV Series</div></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 border border-slate-800 flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="folder-tree" class="w-5 h-5"></i></div>
+                        <div><div class="text-xl font-extrabold text-white" id="statCatCount">0</div><div class="text-[11px] text-slate-400">Categories</div></div>
+                    </div>
+                </div>
+
+                <!-- Featured Grid -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold tracking-wide uppercase text-slate-300 flex items-center space-x-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-brand-accent"></i>
+                            <span>Featured Live Channels</span>
+                        </h3>
+                        <button onclick="switchView('view-livetv')" class="text-xs text-brand-accent hover:underline font-medium">View All</button>
+                    </div>
+                    <div id="homeFeaturedGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: LIVE TV STREAM PLAYER & EPG -->
+            <section id="view-livetv" class="view-section flex-col h-full overflow-hidden">
+                <div class="flex-1 flex flex-col h-full overflow-hidden">
+                    
+                    <!-- Top Container: Fixed at 40% Height -->
+                    <div id="stickyTopSection" class="h-[40%] bg-slate-950/95 backdrop-blur-md p-3 sm:p-4 border-b border-slate-800/80 shadow-2xl overflow-y-auto shrink-0">
+                        <div class="grid grid-cols-1 xl:grid-cols-3 gap-3 sm:gap-4 h-full">
+                            
+                            <!-- EPG Live Guide Side Card (LEFT side) -->
+                            <div class="glass-panel p-4 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-3 h-full overflow-y-auto">
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 p-1.5 flex items-center justify-center shrink-0 shadow-inner">
+                                                <img id="activeChanLogo" src="https://placehold.co/100x100/1e293b/06b6d4?text=TV" class="max-w-full max-h-full object-contain" onerror="this.src='https://placehold.co/100x100/1e293b/06b6d4?text=TV'">
+                                            </div>
+                                            <div class="truncate">
+                                                <h3 class="text-xs sm:text-sm font-extrabold text-white truncate" id="activeChanName">No Stream Selected</h3>
+                                                <span class="text-[10px] font-semibold text-brand-accent tracking-wide" id="activeChanCat">Live Feed</span>
+                                            </div>
+                                        </div>
+                                        <button id="activeChanFavBtn" onclick="if(appState.currentChannel) toggleFav(appState.currentChannel.id)" class="p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-rose-500 transition">
+                                            <i data-lucide="heart" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="space-y-1.5">
+                                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1">
+                                            <i data-lucide="clock" class="w-3 h-3 text-brand-accent"></i>
+                                            <span>Now Playing EPG</span>
+                                        </div>
+                                        <h4 class="text-xs sm:text-sm font-bold text-slate-100" id="epgTitle">Live Broadcast Feed</h4>
+                                        <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed" id="epgDesc">High speed digital feed broadcast direct from server source.</p>
+                                        
+                                        <div class="pt-1 space-y-1">
+                                            <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                                                <span>10:00 AM</span>
+                                                <span id="epgPercent">65%</span>
+                                                <span>12:00 PM</span>
+                                            </div>
+                                            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                                <div id="epgProgressBar" class="h-full bg-gradient-to-r from-brand-600 to-brand-accent rounded-full" style="width: 65%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-800 space-y-1">
+                                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Next Up</div>
+                                    <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800/80 flex items-center justify-between">
+                                        <div>
+                                            <div class="text-[11px] font-semibold text-slate-200">Evening Primetime News</div>
+                                            <div class="text-[9px] text-slate-400">12:00 PM - 02:00 PM</div>
+                                        </div>
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 font-mono">HD</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Video Player Canvas (RIGHT side) -->
+                            <div class="xl:col-span-2 h-full flex flex-col justify-center">
+                                <div id="videoContainer" onclick="handleVideoContainerClick()" class="relative w-full h-full max-h-[36vh] aspect-video mx-auto rounded-2xl overflow-hidden glass-panel border border-indigo-500/30 shadow-xl bg-black group select-none flex items-center justify-center tv-focusable" tabindex="0">
+                                    
+                                    <video id="hlsVideoPlayer" class="w-full h-full object-contain" playsinline crossorigin="anonymous"></video>
+
+                                    <div class="preview-label-tag absolute top-2 left-2 z-30 items-center space-x-1.5 bg-brand-600/90 backdrop-blur-md px-2.5 py-1 rounded-full border border-brand-accent/40 text-[10px] font-bold text-white shadow-lg">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                                        <span>MINI PREVIEW (PRESS ENTER TO EXPAND)</span>
+                                    </div>
+
+                                    <div class="absolute top-3 left-3 z-20 flex items-center space-x-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-slate-700/60 text-[10px] font-bold text-white shadow-lg">
+                                        <span id="livePulseDot" class="w-2 h-2 rounded-full bg-rose-500 live-dot"></span>
+                                        <span id="playerBadgeText">LIVE STREAM</span>
+                                    </div>
+
+                                    <div class="absolute top-3 right-3 z-20 flex items-center space-x-2">
+                                        <div id="qualityBadge" class="px-2 py-0.5 rounded-lg bg-slate-950/80 backdrop-blur-md border border-slate-700/60 text-[9px] font-mono font-bold text-brand-accent shadow-lg">AUTO HD</div>
+                                    </div>
+
+                                    <div id="playerIdleOverlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-b from-slate-950/95 via-slate-900/90 to-slate-950/95 text-center p-4 space-y-2">
+                                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-accent p-0.5 shadow-xl shadow-indigo-500/30 animate-bounce">
+                                            <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+                                                <i data-lucide="tv-remote" class="w-6 h-6 sm:w-8 sm:h-8 text-brand-accent"></i>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-0.5">
+                                            <h3 class="text-sm font-extrabold text-white tracking-wide">Select a TV Channel Below</h3>
+                                            <p class="text-[11px] text-slate-400 max-w-sm">Tap any channel tile below to launch live streaming.</p>
+                                        </div>
+                                    </div>
+
+                                    <div id="playerLoadingSpinner" class="hidden absolute inset-0 z-10 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-2">
+                                        <div class="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+                                        <span class="text-[10px] font-mono font-bold text-brand-accent tracking-wider uppercase">Loading Stream...</span>
+                                    </div>
+
+                                    <div class="absolute inset-x-0 bottom-0 z-20 p-3 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end space-y-2">
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-300 px-1">
+                                                <div class="flex items-center space-x-2">
+                                                    <span id="ctrlCurrentTime" class="text-slate-400">00:00</span>
+                                                    <span class="text-slate-600">/</span>
+                                                    <span id="ctrlDurationTime" class="text-brand-accent font-semibold">LIVE</span>
+                                                </div>
+                                                <button id="ctrlGoLiveBtn" onclick="jumpToGoLive()" class="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-500/40 text-rose-400 hover:bg-rose-500 hover:text-white transition text-[9px] font-bold tracking-wider uppercase shadow-md">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 live-dot"></span>
+                                                    <span>GO LIVE</span>
+                                                </button>
+                                            </div>
+                                            <input type="range" id="ctrlSeekSlider" min="0" max="100" value="100" step="0.1" 
+                                                class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-accent focus:outline-none">
+                                        </div>
+
+                                        <div class="flex items-center justify-between pt-0.5">
+                                            <div class="flex items-center space-x-2">
+                                                <button id="ctrlPlayPause" class="w-8 h-8 rounded-lg bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white flex items-center justify-center transition shadow-md">
+                                                    <i data-lucide="pause" class="w-4 h-4"></i>
+                                                </button>
+                                                <button id="ctrlRewind10" class="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition" title="-10s">
+                                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                                <button id="ctrlForward10" class="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition" title="+10s">
+                                                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                                <div class="flex items-center space-x-1 pl-1 border-l border-slate-800">
+                                                    <button id="ctrlMute" class="p-1 text-slate-300 hover:text-white transition">
+                                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                                    </button>
+                                                    <input type="range" id="ctrlVolume" min="0" max="1" step="0.05" value="1" class="w-16 h-1 bg-slate-800 rounded appearance-none accent-brand-accent">
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-1.5">
+                                                <!-- Video Quality Switcher Dropdown (HD / SD) -->
+                                                <div class="relative">
+                                                    <button id="ctrlQualityBtn" onclick="event.stopPropagation(); toggleQualityMenu()" class="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-brand-accent hover:text-white border border-slate-800 transition flex items-center space-x-1 text-[11px] font-bold" title="Change Stream Quality (HD / SD)">
+                                                        <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                                                        <span id="ctrlQualityText" class="font-mono text-[10px]">AUTO</span>
+                                                    </button>
+                                                    <!-- Floating Quality Selection Menu -->
+                                                    <div id="qualityDropdownMenu" class="hidden absolute bottom-9 right-0 z-50 w-52 glass-panel p-2.5 rounded-2xl border border-brand-500/40 shadow-2xl space-y-1.5 text-xs">
+                                                        <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800 flex items-center justify-between">
+                                                            <span>Quality / Feeds</span>
+                                                            <i data-lucide="sliders" class="w-3 h-3 text-brand-accent"></i>
+                                                        </div>
+                                                        <div id="qualityOptionsList" class="space-y-0.5 max-h-48 overflow-y-auto pt-1">
+                                                            <!-- Populated dynamically -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <button id="ctrlPiP" class="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition" title="Picture-in-Picture">
+                                                    <i data-lucide="pip" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                                <button id="ctrlFullscreen" class="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition" title="Fullscreen">
+                                                    <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Bottom Container: Category Tabs & Grid (60% Height) -->
+                    <div class="h-[60%] flex flex-col p-3 sm:p-4 space-y-3 overflow-hidden bg-slate-950/90">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center space-x-2 w-full sm:w-auto">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center space-x-2">
+                                    <i data-lucide="folder-tree" class="w-4 h-4 text-brand-accent"></i>
+                                    <span>Categories & Groups</span>
+                                </span>
+                            </div>
+
+                            <div class="relative w-full sm:w-72">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="liveSearchInput" placeholder="Filter channel tiles..." 
+                                    class="tv-focusable w-full pl-9 pr-3 py-1.5 bg-slate-900/90 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition">
+                            </div>
+                        </div>
+
+                        <div class="w-full overflow-x-auto py-1.5 shrink-0 no-scrollbar border-b border-slate-800/80">
+                            <div class="flex items-center space-x-2 min-w-max" id="bottomCategoryTabs">
+                                <button data-cat="ALL" class="bottom-tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 bg-gradient-to-r from-brand-600 to-brand-700 text-white shrink-0 shadow-md shadow-brand-600/30 transition">
+                                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                                    <span>All Channels</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="liveChannelList" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pr-1 pb-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: MOVIES (VOD) -->
+            <section id="view-movies" class="view-section flex-col p-4 sm:p-6 space-y-4 max-w-7xl mx-auto">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-white flex items-center space-x-2">
+                        <i data-lucide="film" class="w-5 h-5 text-emerald-400"></i>
+                        <span>Movies & VOD Library</span>
+                    </h2>
+                </div>
+                <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+            </section>
+
+            <!-- VIEW 4: TV SERIES -->
+            <section id="view-series" class="view-section flex-col p-4 sm:p-6 space-y-4 max-w-7xl mx-auto">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-white flex items-center space-x-2">
+                        <i data-lucide="clapperboard" class="w-5 h-5 text-brand-pink"></i>
+                        <span>TV Series Collection</span>
+                    </h2>
+                </div>
+                <div id="seriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+            </section>
+
+            <!-- VIEW 5: FAVORITES -->
+            <section id="view-favorites" class="view-section flex-col p-4 sm:p-6 space-y-4 max-w-7xl mx-auto">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-white flex items-center space-x-2">
+                        <i data-lucide="heart" class="w-5 h-5 text-rose-500"></i>
+                        <span>Your Favorite Channels</span>
+                    </h2>
+                </div>
+                <div id="favoritesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+            </section>
+
+            <!-- VIEW 6: M3U PLAYLIST MANAGER -->
+            <section id="view-playlist-mgr" class="view-section flex-col p-4 sm:p-6 space-y-6 max-w-4xl mx-auto">
+                <div class="space-y-1">
+                    <h2 class="text-lg font-extrabold text-white">M3U Playlist Source Manager</h2>
+                    <p class="text-xs text-slate-400">Manage your active IPTV provider playlists, paste raw `#EXTM3U` text, or load web playlists.</p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200">Add New M3U Source</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium mb-1 block">Playlist Name</label>
+                            <input type="text" id="m3uNameInput" placeholder="My IPTV Provider" class="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium mb-1 block">M3U / M3U8 URL</label>
+                            <input type="text" id="m3uUrlInput" placeholder="https://example.com/playlist.m3u" class="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium mb-1 block">Or Upload M3U File</label>
+                            <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,.txt" class="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-300 hover:file:bg-slate-700">
+                        </div>
+                    </div>
+                    <div class="pt-2 flex flex-wrap gap-2.5">
+                        <button id="savePlaylistBtn" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition">Load & Save Playlist</button>
+                        <button id="loadCustomPlaylistMgrBtn" class="px-4 py-2.5 bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/40 text-brand-accent rounded-xl text-xs font-bold transition">Load My_TV Playlist (/Custom_Playlist.m3u)</button>
+                        <button id="refreshUpstreamPlaylistBtn" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition">Refresh Upstream from IPTV-Org</button>
+                        <button id="loadDemoManagerBtn" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition">Load Public Demo</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: SETTINGS -->
+            <section id="view-settings" class="view-section flex-col p-4 sm:p-6 space-y-6 max-w-3xl mx-auto">
+                <h2 class="text-lg font-extrabold text-white">Player Preferences</h2>
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-6 text-xs">
+                    <div class="space-y-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-brand-accent pb-1 border-b border-slate-800">General Playback</h3>
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800/60">
+                            <div>
+                                <div class="font-bold text-slate-200">CORS Proxy Auto-Bypass</div>
+                                <div class="text-slate-400 text-[11px]">Automatically routes HTTP streams through CORS proxy if blocked.</div>
+                            </div>
+                            <input type="checkbox" id="settingCorsProxy" class="w-4 h-4 accent-brand-500 rounded cursor-pointer" checked>
+                        </div>
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800/60">
+                            <div>
+                                <div class="font-bold text-slate-200">Auto-Play Selected Channel</div>
+                                <div class="text-slate-400 text-[11px]">Immediately starts HLS video when clicked.</div>
+                            </div>
+                            <input type="checkbox" id="settingAutoplay" class="w-4 h-4 accent-brand-500 rounded cursor-pointer" checked>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button id="clearAppDataBtn" class="px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl font-bold transition">Clear All Cached Playlists & Data</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Modals & Toasts -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 glass-panel px-4 py-3 rounded-2xl border border-brand-500/40 shadow-2xl flex items-center space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+        <div class="w-2 h-2 rounded-full bg-brand-accent live-dot"></div>
+        <span id="toastMsg" class="text-xs font-medium text-slate-200">Notification message</span>
+    </div>
+
+    <!-- Playlist Popup Modal -->
+    <div id="playlistModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-slate-800 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white flex items-center space-x-2">
+                    <i data-lucide="list-plus" class="w-4 h-4 text-brand-accent"></i>
+                    <span>Add M3U Playlist Source</span>
+                </h3>
+                <button id="closePlaylistModal" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-slate-400 font-medium mb-1 block">Paste M3U / M3U8 Playlist URL</label>
+                    <input type="text" id="modalM3uUrl" placeholder="https://example.com/live.m3u" class="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="modalLoadBtn" class="flex-1 py-2.5 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white rounded-xl font-bold transition">Parse & Load</button>
+                    <button id="modalCustomBtn" class="px-3.5 py-2.5 bg-brand-600/30 hover:bg-brand-600/50 text-brand-accent rounded-xl font-semibold transition">Custom List</button>
+                    <button id="modalDemoBtn" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold transition">Demo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        const DEMO_PLAYLIST = [
+            { id: 'demo_1', name: 'Big Buck Bunny (HLS Direct)', group: 'Animation VOD', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', type: 'movie' },
+            { id: 'demo_2', name: 'Sintel 4K Trailer', group: 'Movies VOD', logo: 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg', url: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8', type: 'movie' },
+            { id: 'demo_3', name: 'Tears of Steel HD', group: 'Sci-Fi VOD', logo: 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Tears_of_Steel_poster.jpg', url: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8', type: 'movie' },
+            { id: 'demo_4', name: 'Apple Multi-Rate HLS Feed', group: 'Live Test Streams', logo: 'https://placehold.co/100x100/1e293b/06b6d4?text=LIVE', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', type: 'live' },
+            { id: 'demo_5', name: 'BipBop Basic Test Stream', group: 'Live Test Streams', logo: 'https://placehold.co/100x100/1e293b/ec4899?text=TEST', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8', type: 'live' },
+            { id: 'demo_6', name: 'Akamai Ultra-HD Test', group: 'Sports & Live', logo: 'https://placehold.co/100x100/1e293b/6366f1?text=4K', url: 'https://multiplatform-f.akamaihd.net/i/multi/will/4k/big_buck_bunny_4k.smil/master.m3u8', type: 'live' }
+        ];
+
+        const appState = {
+            channels: [],
+            categories: new Set(),
+            selectedCategory: 'ALL',
+            favorites: new Set(JSON.parse(localStorage.getItem('sv_favs') || '[]')),
+            currentChannel: null,
+            hls: null,
+            activeView: 'view-home',
+            isTvAppMode: false,
+            wasMutedBeforePreview: false,
+            proxies: [
+                (url) => `/api/proxy?url=${encodeURIComponent(url)}`,
+                (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+                (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+                (url) => url
+            ]
+        };
+
+        const el = {
+            views: document.querySelectorAll('.view-section'),
+            navBtns: document.querySelectorAll('.nav-item'),
+            video: document.getElementById('hlsVideoPlayer'),
+            videoContainer: document.getElementById('videoContainer'),
+            stickyTopSection: document.getElementById('stickyTopSection'),
+            playerIdleOverlay: document.getElementById('playerIdleOverlay'),
+            playerLoadingSpinner: document.getElementById('playerLoadingSpinner'),
+            activeChanLogo: document.getElementById('activeChanLogo'),
+            activeChanName: document.getElementById('activeChanName'),
+            activeChanCat: document.getElementById('activeChanCat'),
+            activeChanFavBtn: document.getElementById('activeChanFavBtn'),
+            liveChannelList: document.getElementById('liveChannelList'),
+            liveSearchInput: document.getElementById('liveSearchInput'),
+            homeFeaturedGrid: document.getElementById('homeFeaturedGrid'),
+            moviesGrid: document.getElementById('moviesGrid'),
+            seriesGrid: document.getElementById('seriesGrid'),
+            favoritesGrid: document.getElementById('favoritesGrid'),
+            badgeLiveCount: document.getElementById('badgeLiveCount'),
+            badgeFavCount: document.getElementById('badgeFavCount'),
+            statLiveCount: document.getElementById('statLiveCount'),
+            statMoviesCount: document.getElementById('statMoviesCount'),
+            statSeriesCount: document.getElementById('statSeriesCount'),
+            statCatCount: document.getElementById('statCatCount'),
+            sideTotalChan: document.getElementById('sideTotalChan'),
+            sideTotalCat: document.getElementById('sideTotalCat'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toastMsg'),
+            playlistModal: document.getElementById('playlistModal'),
+            ctrlSeekSlider: document.getElementById('ctrlSeekSlider'),
+            ctrlCurrentTime: document.getElementById('ctrlCurrentTime'),
+            ctrlDurationTime: document.getElementById('ctrlDurationTime'),
+            ctrlPlayPause: document.getElementById('ctrlPlayPause')
+        };
+
+        window.loadCustomPlaylist = function() {
+            showToast('Loading smart playlist with HD/SD variants...');
+            fetch('/api/channels')
+                .then(res => {
+                    if (!res.ok) throw new Error('API failed');
+                    return res.json();
+                })
+                .then(data => {
+                    if (data && data.channels && data.channels.length > 0) {
+                        applyChannelsData(data.channels);
+                        const activeNameEl = document.getElementById('activePlaylistName');
+                        if (activeNameEl) activeNameEl.innerText = 'Smart Engine Playlist';
+                        showToast(`Loaded ${data.channels.length} channels with HD/SD variants!`);
+                    } else {
+                        throw new Error('Empty API channels');
+                    }
+                })
+                .catch(() => {
+                    fetch('/Custom_Playlist.m3u')
+                        .then(res => res.text())
+                        .then(text => parseM3UContent(text))
+                        .catch(() => loadDemoData());
+                });
+        };
+
+        function applyChannelsData(channels) {
+            appState.channels = channels;
+            appState.categories = new Set(channels.map(c => c.group));
+            updateStatsAndCategoryTabs();
+            renderLiveChannels();
+            renderFeatured();
+            showSummaryBanner(channels.length);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupNavigation();
+            setupPlayerControls();
+            setupModalAndButtons();
+            setupAndroidTVRemoteNavigation();
+
+            const savedM3u = localStorage.getItem('sv_saved_m3u');
+            if (savedM3u) {
+                parseM3UContent(savedM3u);
+            } else {
+                loadCustomPlaylist();
+            }
+            updateFavBadges();
+        });
+
+        window.toggleAppMode = function() {
+            appState.isTvAppMode = !appState.isTvAppMode;
+            document.body.classList.toggle('tv-mode-active', appState.isTvAppMode);
+            
+            const badge = document.getElementById('appModeBadge');
+            const toggleText = document.getElementById('modeToggleText');
+            
+            if (appState.isTvAppMode) {
+                if (badge) { badge.innerText = 'ANDROID TV APP MODE'; badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 tracking-wider'; }
+                if (toggleText) toggleText.innerText = 'Switch to Web Mode';
+                showToast('Android TV Leanback App UI activated. D-Pad navigation enabled!');
+            } else {
+                if (badge) { badge.innerText = 'WEB MODE'; badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-600/30 text-brand-accent border border-brand-accent/30 tracking-wider'; }
+                if (toggleText) toggleText.innerText = 'Switch to Android TV App';
+                showToast('Web Dashboard mode activated.');
+            }
+        };
+
+        document.getElementById('toggleAppModeBtn').addEventListener('click', toggleAppMode);
+
+        function setupNavigation() {
+            el.navBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const viewId = btn.getAttribute('data-target-view');
+                    switchView(viewId);
+                });
+            });
+
+            const mobileToggle = document.getElementById('mobileSidebarToggle');
+            const sidebar = document.getElementById('mainSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (mobileToggle && sidebar && overlay) {
+                const toggle = () => {
+                    sidebar.classList.toggle('-translate-x-full');
+                    overlay.classList.toggle('hidden');
+                };
+                mobileToggle.addEventListener('click', toggle);
+                overlay.addEventListener('click', toggle);
+            }
+
+            const searchInput = document.getElementById('globalSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const q = e.target.value.toLowerCase().trim();
+                    if (q) {
+                        switchView('view-livetv');
+                        if (el.liveSearchInput) el.liveSearchInput.value = q;
+                        renderLiveChannels();
+                    }
+                });
+            }
+        }
+
+        function switchView(viewId) {
+            appState.activeView = viewId;
+            el.views.forEach(v => {
+                if (v.id === viewId) v.classList.add('active');
+                else v.classList.remove('active');
+            });
+
+            el.navBtns.forEach(b => {
+                if (b.getAttribute('data-target-view') === viewId) {
+                    b.classList.add('active', 'bg-slate-800/80', 'text-white');
+                } else {
+                    b.classList.remove('active', 'bg-slate-800/80', 'text-white');
+                }
+            });
+
+            if (viewId === 'view-favorites') renderFavorites();
+            if (viewId === 'view-movies') renderMovies();
+            if (viewId === 'view-series') renderSeries();
+        }
+
+        function setupPlayerControls() {
+            if (el.ctrlPlayPause) {
+                el.ctrlPlayPause.addEventListener('click', () => {
+                    if (!el.video) return;
+                    if (el.video.paused) {
+                        el.video.play();
+                        updatePlayPauseState(true);
+                    } else {
+                        el.video.pause();
+                        updatePlayPauseState(false);
+                    }
+                });
+            }
+
+            const rw10 = document.getElementById('ctrlRewind10');
+            const ff10 = document.getElementById('ctrlForward10');
+            if (rw10) rw10.addEventListener('click', () => { if (el.video) el.video.currentTime -= 10; });
+            if (ff10) ff10.addEventListener('click', () => { if (el.video) el.video.currentTime += 10; });
+
+            const muteBtn = document.getElementById('ctrlMute');
+            const volSlider = document.getElementById('ctrlVolume');
+            if (muteBtn && volSlider) {
+                muteBtn.addEventListener('click', () => {
+                    if (!el.video) return;
+                    el.video.muted = !el.video.muted;
+                    volSlider.value = el.video.muted ? 0 : el.video.volume;
+                });
+                volSlider.addEventListener('input', (e) => {
+                    if (!el.video) return;
+                    el.video.volume = e.target.value;
+                    el.video.muted = (e.target.value === '0');
+                });
+            }
+
+            const pipBtn = document.getElementById('ctrlPiP');
+            if (pipBtn) {
+                pipBtn.addEventListener('click', async () => {
+                    try {
+                        if (document.pictureInPictureElement) {
+                            await document.exitPictureInPicture();
+                        } else if (el.video && document.pictureInPictureEnabled) {
+                            await el.video.requestPictureInPicture();
+                        }
+                    } catch (e) {
+                        showToast('Picture-in-Picture not supported');
+                    }
+                });
+            }
+
+            const fsBtn = document.getElementById('ctrlFullscreen');
+            if (fsBtn) {
+                fsBtn.addEventListener('click', async () => {
+                    try {
+                        if (!document.fullscreenElement) {
+                            if (el.videoContainer.requestFullscreen) {
+                                await el.videoContainer.requestFullscreen();
+                            } else if (el.videoContainer.webkitRequestFullscreen) {
+                                await el.videoContainer.webkitRequestFullscreen();
+                            }
+                        } else {
+                            if (document.exitFullscreen) await document.exitFullscreen();
+                        }
+                    } catch (e) {
+                        showToast('Fullscreen unavailable');
+                    }
+                });
+            }
+
+            if (el.video) {
+                el.video.addEventListener('timeupdate', () => {
+                    if (!el.video || !el.ctrlSeekSlider) return;
+                    const cur = el.video.currentTime;
+                    const dur = el.video.duration;
+                    if (el.ctrlCurrentTime) el.ctrlCurrentTime.innerText = formatTime(cur);
+                    if (isFinite(dur) && dur > 0) {
+                        if (el.ctrlDurationTime) el.ctrlDurationTime.innerText = formatTime(dur);
+                        el.ctrlSeekSlider.value = (cur / dur) * 100;
+                    } else {
+                        if (el.ctrlDurationTime) el.ctrlDurationTime.innerText = 'LIVE';
+                        el.ctrlSeekSlider.value = 100;
+                    }
+                });
+
+                el.video.addEventListener('play', () => updatePlayPauseState(true));
+                el.video.addEventListener('pause', () => updatePlayPauseState(false));
+            }
+
+            if (el.liveSearchInput) {
+                el.liveSearchInput.addEventListener('input', renderLiveChannels);
+            }
+        }
+
+        function playStream(channel, tryProxied = false, explicitUrl = null, explicitLabel = null) {
+            appState.currentChannel = channel;
+            appState.currentStreamUrl = explicitUrl || channel.url;
+
+            if (el.activeChanLogo) el.activeChanLogo.src = channel.logo || 'https://placehold.co/100x100/1e293b/06b6d4?text=TV';
+            if (el.activeChanName) el.activeChanName.innerText = channel.name;
+            if (el.activeChanCat) el.activeChanCat.innerText = channel.group || 'Live Stream';
+            if (el.playerIdleOverlay) el.playerIdleOverlay.classList.add('hidden');
+            if (el.playerLoadingSpinner) el.playerLoadingSpinner.classList.remove('hidden');
+
+            updateFavBtnState();
+            updateQualityBadges(explicitLabel || channel.quality || 'Auto');
+
+            if (appState.hls) {
+                appState.hls.destroy();
+                appState.hls = null;
+            }
+
+            let streamUrl = explicitUrl || channel.url;
+            const isCorsBypass = document.getElementById('settingCorsProxy') ? document.getElementById('settingCorsProxy').checked : true;
+            if (isCorsBypass && (tryProxied || (location.protocol === 'https:' && streamUrl.startsWith('http://')))) {
+                streamUrl = `/api/proxy?url=${encodeURIComponent(explicitUrl || channel.url)}`;
+            }
+
+            if (Hls.isSupported() && (streamUrl.includes('.m3u8') || streamUrl.includes('m3u') || !streamUrl.includes('.mp4'))) {
+                const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+                appState.hls = hls;
+                hls.loadSource(streamUrl);
+                hls.attachMedia(el.video);
+
+                hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    if (el.playerLoadingSpinner) el.playerLoadingSpinner.classList.add('hidden');
+                    renderQualityMenu();
+                    el.video.play().catch(() => {});
+                });
+
+                hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
+                    if (hls.levels && hls.levels[data.level]) {
+                        const lvl = hls.levels[data.level];
+                        const label = lvl.height ? `${lvl.height}p` : 'Auto';
+                        updateQualityBadges(label);
+                    }
+                });
+
+                hls.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        if (!tryProxied && isCorsBypass && !streamUrl.startsWith('/api/proxy')) {
+                            console.log('Stream error, retrying via local proxy...');
+                            playStream(channel, true, explicitUrl, explicitLabel);
+                            return;
+                        }
+                        if (el.playerLoadingSpinner) el.playerLoadingSpinner.classList.add('hidden');
+                        showToast('Stream playback error: Cross-origin or offline');
+                    }
+                });
+            } else if (el.video.canPlayType('application/vnd.apple.mpegurl') || streamUrl.endsWith('.mp4')) {
+                el.video.src = streamUrl;
+                el.video.addEventListener('loadedmetadata', () => {
+                    if (el.playerLoadingSpinner) el.playerLoadingSpinner.classList.add('hidden');
+                    renderQualityMenu();
+                    el.video.play().catch(() => {});
+                });
+            } else {
+                if (el.playerLoadingSpinner) el.playerLoadingSpinner.classList.add('hidden');
+                showToast('Stream format not supported');
+            }
+        }
+
+        window.renderQualityMenu = function() {
+            const list = document.getElementById('qualityOptionsList');
+            if (!list) return;
+
+            let html = '';
+            const chan = appState.currentChannel;
+
+            // 1. If HLS adaptive levels exist
+            if (appState.hls && appState.hls.levels && appState.hls.levels.length > 1) {
+                html += `<div class="text-[9px] font-bold text-slate-500 uppercase px-2 pt-1 pb-0.5">Adaptive Bitrate</div>`;
+                const curLevel = appState.hls.currentLevel;
+                html += `
+                    <button onclick="switchHlsLevel(-1, 'Auto')" class="w-full text-left px-2.5 py-1.5 rounded-xl flex items-center justify-between text-xs hover:bg-slate-800 transition ${curLevel === -1 ? 'bg-brand-600/30 text-brand-accent font-bold' : 'text-slate-300'}">
+                        <span>Auto (Adaptive)</span>
+                        ${curLevel === -1 ? '<i data-lucide="check" class="w-3.5 h-3.5 text-brand-accent"></i>' : ''}
+                    </button>
+                `;
+
+                appState.hls.levels.forEach((lvl, idx) => {
+                    const isSelected = curLevel === idx;
+                    const resLabel = lvl.height ? `${lvl.height}p` : `${Math.round(lvl.bitrate / 1000)}k`;
+                    html += `
+                        <button onclick="switchHlsLevel(${idx}, '${resLabel}')" class="w-full text-left px-2.5 py-1.5 rounded-xl flex items-center justify-between text-xs hover:bg-slate-800 transition ${isSelected ? 'bg-brand-600/30 text-brand-accent font-bold' : 'text-slate-300'}">
+                            <span>${resLabel}</span>
+                            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-brand-accent"></i>' : ''}
+                        </button>
+                    `;
+                });
+            }
+
+            // 2. If Channel has multiple stream variants (e.g. separate HD feed vs separate SD feed)
+            if (chan && chan.variants && chan.variants.length > 1) {
+                html += `<div class="text-[9px] font-bold text-slate-500 uppercase px-2 pt-2 pb-0.5 border-t border-slate-800/80">Stream Feeds</div>`;
+                chan.variants.forEach((v, idx) => {
+                    const isCurrent = appState.currentStreamUrl === v.url || (!appState.currentStreamUrl && idx === 0);
+                    html += `
+                        <button onclick="switchStreamVariant('${escapeHtml(v.url)}', '${escapeHtml(v.label)}')" class="w-full text-left px-2.5 py-1.5 rounded-xl flex items-center justify-between text-xs hover:bg-slate-800 transition ${isCurrent ? 'bg-brand-600/30 text-brand-accent font-bold' : 'text-slate-300'}">
+                            <span>${escapeHtml(v.label)}</span>
+                            ${isCurrent ? '<i data-lucide="check" class="w-3.5 h-3.5 text-brand-accent"></i>' : ''}
+                        </button>
+                    `;
+                });
+            }
+
+            if (!html) {
+                html = `<div class="px-2 py-2 text-[11px] text-slate-500 text-center">Single Live Stream Feed</div>`;
+            }
+
+            list.innerHTML = html;
+            lucide.createIcons();
+        };
+
+        window.toggleQualityMenu = function() {
+            const menu = document.getElementById('qualityDropdownMenu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+            if (!menu.classList.contains('hidden')) {
+                renderQualityMenu();
+            }
+        };
+
+        window.switchHlsLevel = function(idx, label) {
+            if (appState.hls) {
+                appState.hls.currentLevel = idx;
+                updateQualityBadges(label);
+                showToast(`Quality set to ${label}`);
+            }
+            toggleQualityMenu();
+        };
+
+        window.switchStreamVariant = function(url, label) {
+            if (appState.currentChannel) {
+                appState.currentStreamUrl = url;
+                playStream(appState.currentChannel, false, url, label);
+                updateQualityBadges(label);
+                showToast(`Switched stream feed to ${label}`);
+            }
+            toggleQualityMenu();
+        };
+
+        function updateQualityBadges(label) {
+            const btnText = document.getElementById('ctrlQualityText');
+            const topBadge = document.getElementById('qualityBadge');
+            if (btnText) btnText.innerText = (label || 'AUTO').toUpperCase();
+            if (topBadge) topBadge.innerText = (label || 'AUTO').toUpperCase();
+        }
+
+        window.playStreamByChannelId = function(id) {
+            const chan = appState.channels.find(c => c.id === id);
+            if (chan) playStream(chan);
+        };
+
+        function loadDemoData() {
+            appState.channels = DEMO_PLAYLIST;
+            appState.categories = new Set(DEMO_PLAYLIST.map(c => c.group));
+            updateStatsAndCategoryTabs();
+            renderLiveChannels();
+            renderFeatured();
+            showToast('Demo playlist loaded!');
+        }
+
+        function parseM3UContent(text) {
+            const lines = text.split('\n');
+            const parsed = [];
+            let current = null;
+
+            lines.forEach(line => {
+                line = line.trim();
+                if (line.startsWith('#EXTINF:')) {
+                    current = {};
+                    const logoMatch = line.match(/tvg-logo="([^"]+)"/);
+                    const groupMatch = line.match(/group-title="([^"]+)"/);
+                    const commaIdx = line.lastIndexOf(',');
+
+                    current.logo = logoMatch ? logoMatch[1] : '';
+                    current.group = groupMatch ? groupMatch[1] : 'General';
+                    current.name = commaIdx !== -1 ? line.substring(commaIdx + 1).trim() : 'Channel';
+                } else if (line && !line.startsWith('#') && current) {
+                    current.url = line;
+                    current.id = 'chan_' + Math.random().toString(36).substr(2, 9);
+                    current.type = line.includes('.mp4') ? 'movie' : 'live';
+                    parsed.push(current);
+                    current = null;
+                }
+            });
+
+            if (parsed.length > 0) {
+                appState.channels = parsed;
+                appState.categories = new Set(parsed.map(c => c.group));
+                localStorage.setItem('sv_saved_m3u', text);
+                updateStatsAndCategoryTabs();
+                renderLiveChannels();
+                renderFeatured();
+                showSummaryBanner(parsed.length);
+                showToast(`Loaded ${parsed.length} channels from M3U!`);
+            } else {
+                showToast('No valid channels found in M3U file.');
+            }
+        }
+
+        function fetchM3UUrl(url) {
+            showToast('Fetching playlist from URL...');
+            fetch(url)
+                .then(r => r.text())
+                .then(text => parseM3UContent(text))
+                .catch(() => {
+                    const proxyUrl = appState.proxies[0](url);
+                    fetch(proxyUrl)
+                        .then(r => r.text())
+                        .then(text => parseM3UContent(text))
+                        .catch(() => showToast('Failed to load M3U URL. CORS blocked.'));
+                });
+        }
+
+        function updateStatsAndCategoryTabs() {
+            const total = appState.channels.length;
+            const live = appState.channels.filter(c => c.type === 'live').length;
+            const movies = appState.channels.filter(c => c.type === 'movie').length;
+            const cats = appState.categories.size;
+
+            if (el.statLiveCount) el.statLiveCount.innerText = live;
+            if (el.statMoviesCount) el.statMoviesCount.innerText = movies;
+            if (el.statSeriesCount) el.statSeriesCount.innerText = 0;
+            if (el.statCatCount) el.statCatCount.innerText = cats;
+            if (el.badgeLiveCount) el.badgeLiveCount.innerText = total;
+            if (el.sideTotalChan) el.sideTotalChan.innerText = total;
+            if (el.sideTotalCat) el.sideTotalCat.innerText = cats;
+
+            renderCategoryTabs();
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('bottomCategoryTabs');
+            if (!container) return;
+
+            let html = `
+                <button data-cat="ALL" onclick="selectCategory('ALL')" class="bottom-tab-btn tv-focusable ${appState.selectedCategory === 'ALL' ? 'active bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-md shadow-brand-600/30' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'} px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 shrink-0 transition">
+                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                    <span>All Channels</span>
+                </button>
+            `;
+
+            Array.from(appState.categories).forEach(cat => {
+                const isActive = appState.selectedCategory === cat;
+                html += `
+                    <button data-cat="${escapeHtml(cat)}" onclick="selectCategory('${escapeHtml(cat)}')" class="bottom-tab-btn tv-focusable ${isActive ? 'active bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-md shadow-brand-600/30' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'} px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 shrink-0 transition">
+                        <span>${escapeHtml(cat)}</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        window.selectCategory = function(cat) {
+            appState.selectedCategory = cat;
+            renderCategoryTabs();
+            renderLiveChannels();
+        };
+
+        function renderLiveChannels() {
+            if (!el.liveChannelList) return;
+            const search = el.liveSearchInput ? el.liveSearchInput.value.toLowerCase().trim() : '';
+
+            const filtered = appState.channels.filter(c => {
+                const matchCat = (appState.selectedCategory === 'ALL' || c.group === appState.selectedCategory);
+                const matchSearch = (!search || c.name.toLowerCase().includes(search) || c.group.toLowerCase().includes(search));
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                el.liveChannelList.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500">No matching channels found</div>`;
+                return;
+            }
+
+            el.liveChannelList.innerHTML = filtered.map(c => createChannelCardHtml(c)).join('');
+            lucide.createIcons();
+        }
+
+        function renderFeatured() {
+            if (!el.homeFeaturedGrid) return;
+            const featured = appState.channels.slice(0, 6);
+            if (featured.length === 0) {
+                el.homeFeaturedGrid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-500">No featured channels</div>`;
+                return;
+            }
+            el.homeFeaturedGrid.innerHTML = featured.map(c => createChannelCardHtml(c)).join('');
+            lucide.createIcons();
+        }
+
+        function createChannelCardHtml(c) {
+            const isFav = appState.favorites.has(c.id);
+            const isPlaying = appState.currentChannel && appState.currentChannel.id === c.id;
+            const hasMultipleVariants = c.variants && c.variants.length > 1;
+            const topQuality = c.quality || (c.variants && c.variants[0] ? c.variants[0].label : 'HD');
+            return `
+                <div data-channel-id="${c.id}" onclick="playStreamByChannelId('${c.id}')" class="glass-card tv-focusable rounded-2xl p-3 flex flex-col justify-between space-y-2 cursor-pointer transition relative group ${isPlaying ? 'border-brand-500 bg-brand-900/20' : ''}" tabindex="0">
+                    <div class="flex items-start justify-between space-x-2">
+                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 p-1 flex items-center justify-center shrink-0">
+                            <img src="${c.logo || 'https://placehold.co/100x100/1e293b/06b6d4?text=TV'}" class="max-w-full max-h-full object-contain" onerror="this.src='https://placehold.co/100x100/1e293b/06b6d4?text=TV'">
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-800 text-brand-accent">${escapeHtml(topQuality)}</span>
+                            <button onclick="event.stopPropagation(); toggleFav('${c.id}')" class="text-slate-500 hover:text-rose-500 transition p-0.5">
+                                <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-100 truncate group-hover:text-brand-accent transition">${escapeHtml(c.name)}</div>
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 truncate mt-0.5">
+                            <span class="truncate">${escapeHtml(c.group)}</span>
+                            ${hasMultipleVariants ? `<span class="text-[9px] font-mono text-emerald-400 font-semibold shrink-0 ml-1">+${c.variants.length - 1} feeds</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMovies() {
+            if (!el.moviesGrid) return;
+            const movies = appState.channels.filter(c => c.type === 'movie');
+            if (movies.length === 0) {
+                el.moviesGrid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500">No Movie Streams in current playlist</div>`;
+                return;
+            }
+            el.moviesGrid.innerHTML = movies.map(c => createChannelCardHtml(c)).join('');
+            lucide.createIcons();
+        }
+
+        function renderSeries() {
+            if (!el.seriesGrid) return;
+            el.seriesGrid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500">No Series found in current playlist</div>`;
+        }
+
+        function renderFavorites() {
+            if (!el.favoritesGrid) return;
+            const favs = appState.channels.filter(c => appState.favorites.has(c.id));
+            if (favs.length === 0) {
+                el.favoritesGrid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500">No Favorite Channels Added Yet</div>`;
+                return;
+            }
+            el.favoritesGrid.innerHTML = favs.map(c => createChannelCardHtml(c)).join('');
+            lucide.createIcons();
+        }
+
+        function showSummaryBanner(total) {
+            const banner = document.getElementById('playlistSummaryBanner');
+            if (!banner) return;
+
+            document.getElementById('sumTotal').innerText = total;
+            document.getElementById('sumLive').innerText = appState.channels.filter(c => c.type === 'live').length;
+            document.getElementById('sumMovies').innerText = appState.channels.filter(c => c.type === 'movie').length;
+            document.getElementById('sumCategories').innerText = appState.categories.size;
+
+            banner.classList.remove('hidden');
+        }
+
+        function setupAndroidTVRemoteNavigation() {
+            window.addEventListener('keydown', (e) => {
+                if (!appState.isTvAppMode) return;
+
+                const activeSection = document.querySelector('.view-section.active');
+                if (!activeSection) return;
+
+                const focusables = Array.from(activeSection.querySelectorAll('.tv-focusable, button, input, select'))
+                    .filter(el => el.offsetParent !== null && !el.disabled);
+
+                if (focusables.length === 0) return;
+
+                let currentIndex = focusables.findIndex(el => el.classList.contains('tv-focused') || document.activeElement === el);
+                if (currentIndex === -1) currentIndex = 0;
+
+                let nextIndex = currentIndex;
+                let cols = 5;
+                if (window.innerWidth >= 1280) cols = 6;
+                else if (window.innerWidth >= 1024) cols = 5;
+                else if (window.innerWidth >= 768) cols = 4;
+                else cols = 2;
+
+                const isChannelGrid = focusables[currentIndex].hasAttribute('data-channel-id') || focusables[currentIndex].classList.contains('glass-card');
+
+                switch (e.key) {
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        nextIndex = Math.min(currentIndex + 1, focusables.length - 1);
+                        break;
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        nextIndex = Math.max(currentIndex - 1, 0);
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        if (isChannelGrid) {
+                            nextIndex = Math.min(currentIndex + cols, focusables.length - 1);
+                        } else {
+                            nextIndex = Math.min(currentIndex + 1, focusables.length - 1);
+                        }
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        if (isChannelGrid && currentIndex >= cols) {
+                            nextIndex = Math.max(currentIndex - cols, 0);
+                        } else {
+                            nextIndex = Math.max(currentIndex - 1, 0);
+                        }
+                        break;
+                    case 'Enter':
+                    case 'Select':
+                        e.preventDefault();
+                        focusables[currentIndex].click();
+                        return;
+                    default:
+                        return;
+                }
+
+                focusables.forEach(el => el.classList.remove('tv-focused'));
+                if (focusables[nextIndex]) {
+                    focusables[nextIndex].classList.add('tv-focused');
+                    focusables[nextIndex].focus();
+                    focusables[nextIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    
+                    const target = focusables[nextIndex];
+                    if (target.hasAttribute('data-cat')) {
+                        target.click();
+                    }
+                }
+            });
+        }
+
+        window.handleVideoContainerClick = function() {
+            if (el.videoContainer.classList.contains('video-mini-player')) {
+                scrollToPlayerTop();
+            }
+        };
+
+        function scrollToPlayerTop() {
+            const scrollContainer = document.querySelector('.view-section#view-livetv') ? document.querySelector('.view-section#view-livetv').parentElement : null;
+            if (scrollContainer) scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+            if (el.videoContainer) el.videoContainer.classList.remove('video-mini-player');
+        }
+
+        function jumpToGoLive() {
+            if (!el.video) return;
+            if (el.video.duration && !isNaN(el.video.duration)) {
+                el.video.currentTime = el.video.duration - 0.5;
+            }
+            showToast('Synced to Live Broadcast feed!');
+        }
+
+        function updatePlayPauseState(isPlaying) {
+            if (!el.ctrlPlayPause) return;
+            const icon = el.ctrlPlayPause.querySelector('i');
+            if (icon) {
+                icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+                lucide.createIcons();
+            }
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return '00:00';
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        window.toggleFav = function(id) {
+            if (appState.favorites.has(id)) {
+                appState.favorites.delete(id);
+                showToast('Removed from favorites');
+            } else {
+                appState.favorites.add(id);
+                showToast('Added to favorites');
+            }
+
+            localStorage.setItem('sv_favs', JSON.stringify(Array.from(appState.favorites)));
+            updateFavBadges();
+            updateFavBtnState();
+            renderLiveChannels();
+            if (appState.activeView === 'view-favorites') renderFavorites();
+        };
+
+        function updateFavBadges() {
+            if (el.badgeFavCount) el.badgeFavCount.innerText = appState.favorites.size;
+        }
+
+        function updateFavBtnState() {
+            if (!appState.currentChannel || !el.activeChanFavBtn) return;
+            const isFav = appState.favorites.has(appState.currentChannel.id);
+            const icon = el.activeChanFavBtn.querySelector('i');
+            if (icon) {
+                if (isFav) icon.classList.add('fill-rose-500', 'text-rose-500');
+                else icon.classList.remove('fill-rose-500', 'text-rose-500');
+            }
+        }
+
+        function setupModalAndButtons() {
+            const modal = el.playlistModal;
+            const openBtn = document.getElementById('openPlaylistModalBtn');
+            const closeBtn = document.getElementById('closePlaylistModal');
+
+            if (openBtn && modal) openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+            if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+
+            const modalDemoBtn = document.getElementById('modalDemoBtn');
+            if (modalDemoBtn && modal) {
+                modalDemoBtn.addEventListener('click', () => {
+                    loadDemoData();
+                    modal.classList.add('hidden');
+                });
+            }
+
+            const modalCustomBtn = document.getElementById('modalCustomBtn');
+            if (modalCustomBtn && modal) {
+                modalCustomBtn.addEventListener('click', () => {
+                    loadCustomPlaylist();
+                    modal.classList.add('hidden');
+                });
+            }
+
+            const loadCustomChannelsBtn = document.getElementById('loadCustomChannelsBtn');
+            if (loadCustomChannelsBtn) loadCustomChannelsBtn.addEventListener('click', loadCustomPlaylist);
+
+            const loadCustomPlaylistMgrBtn = document.getElementById('loadCustomPlaylistMgrBtn');
+            if (loadCustomPlaylistMgrBtn) loadCustomPlaylistMgrBtn.addEventListener('click', loadCustomPlaylist);
+
+            const refreshUpstreamBtn = document.getElementById('refreshUpstreamPlaylistBtn');
+            if (refreshUpstreamBtn) {
+                refreshUpstreamBtn.addEventListener('click', async () => {
+                    showToast('Refreshing playlist from IPTV-Org upstream...');
+                    refreshUpstreamBtn.disabled = true;
+                    refreshUpstreamBtn.classList.add('opacity-50');
+                    try {
+                        const res = await fetch('/api/refresh-playlist', { method: 'POST' });
+                        const data = await res.json();
+                        if (data.success) {
+                            showToast(`Success! Found ${data.matchedCount} matching channels.`);
+                            loadCustomPlaylist();
+                        } else {
+                            showToast('Failed to refresh: ' + (data.error || 'Server error'));
+                        }
+                    } catch (e) {
+                        showToast('Error requesting playlist refresh');
+                    } finally {
+                        refreshUpstreamBtn.disabled = false;
+                        refreshUpstreamBtn.classList.remove('opacity-50');
+                    }
+                });
+            }
+
+            const loadDemoBtn = document.getElementById('loadDemoChannelsBtn');
+            const loadDemoMgrBtn = document.getElementById('loadDemoManagerBtn');
+            if (loadDemoBtn) loadDemoBtn.addEventListener('click', loadDemoData);
+            if (loadDemoMgrBtn) loadDemoMgrBtn.addEventListener('click', loadDemoData);
+
+            const modalLoadBtn = document.getElementById('modalLoadBtn');
+            if (modalLoadBtn && modal) {
+                modalLoadBtn.addEventListener('click', () => {
+                    const url = document.getElementById('modalM3uUrl').value.trim();
+                    if (url) {
+                        fetchM3UUrl(url);
+                        modal.classList.add('hidden');
+                    }
+                });
+            }
+
+            const saveBtn = document.getElementById('savePlaylistBtn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', () => {
+                    const url = document.getElementById('m3uUrlInput').value.trim();
+                    if (url) fetchM3UUrl(url);
+                });
+            }
+
+            const fileInput = document.getElementById('m3uFileInput');
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (evt) => {
+                            parseM3UContent(evt.target.result);
+                            showToast('Local file parsed!');
+                        };
+                        reader.readAsText(file);
+                    }
+                });
+            }
+
+            const clearBtn = document.getElementById('clearAppDataBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    localStorage.clear();
+                    showToast('Cleared cached data!');
+                    setTimeout(() => location.reload(), 1000);
+                });
+            }
+        }
+
+        function showToast(msg) {
+            if (!el.toast || !el.toastMsg) return;
+            el.toastMsg.innerText = msg;
+            el.toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => el.toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function escapeHtml(str) {
+            return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : '';
+        }
+    </script>
+</body>
+</html>

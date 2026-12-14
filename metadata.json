@@ -1,0 +1,8 @@
+{
+  "name": "My TV Channels & IPTV Player",
+  "description": "Customized playlist of selected TV channels and live IPTV player with Android TV leanback mode.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
