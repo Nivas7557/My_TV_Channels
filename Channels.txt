@@ -1,3 +1,9 @@
+[SOURCES]
+https://iptv-org.github.io/iptv/languages/tel.m3u
+https://iptv-org.github.io/iptv/countries/in.m3u
+https://iptv-org.github.io/iptv/categories/sports.m3u
+https://iptv-org.github.io/iptv/index.m3u
+
 [Sports Channels]
 Star Sports 1 Telugu
 Star Sports 1 Telugu HD

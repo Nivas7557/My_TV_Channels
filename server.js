@@ -59,64 +59,123 @@ export function detectQuality(str) {
 // In-memory cache for generated channels with variants
 let cachedChannels = [];
 
-// Parse target rules from Channels.txt
-export function parseTargetRules(filePath) {
+// Get active input file (Channels.txt or Channels.csv)
+export function getAvailableInputFile() {
+  const candidates = ['Channels.txt', 'Channels.csv', 'channels.txt', 'channels.csv'];
+  for (const c of candidates) {
+    const fullPath = path.join(__dirname, c);
+    if (fs.existsSync(fullPath)) return fullPath;
+  }
+  return path.join(__dirname, 'Channels.txt');
+}
+
+// Parse target rules and upstream sources from Channels.txt or Channels.csv
+export function parseTargetRulesAndSources(filePath) {
   if (!fs.existsSync(filePath)) {
     console.warn(`Warning: ${filePath} not found!`);
-    return [];
+    return { sources: UPSTREAM_SOURCES, rules: [] };
   }
   const content = fs.readFileSync(filePath, 'utf-8');
   const rules = [];
+  const customSources = [];
 
   let currentGroup = 'General';
+  let isSourceSection = false;
   let groupLang = null;
   let groupCountry = null;
 
   for (const rawLine of content.split('\n')) {
     const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
+    if (!line || line.startsWith('#') || line.startsWith('//')) continue;
 
     if (line.startsWith('[') && line.includes(']')) {
       const closeIdx = line.indexOf(']');
-      currentGroup = line.substring(1, closeIdx).trim();
-      const options = line.substring(closeIdx + 1).toLowerCase();
-      groupLang = (options.match(/lang=([a-z,]+)/) || [])[1] || null;
-      groupCountry = (options.match(/region=([a-z,]+)|country=([a-z,]+)/) || [])[1] || null;
+      const headerName = line.substring(1, closeIdx).trim();
+      if (['SOURCES', 'SOURCE', 'LINKS', 'PLAYLISTS'].includes(headerName.toUpperCase())) {
+        isSourceSection = true;
+      } else {
+        isSourceSection = false;
+        currentGroup = headerName;
+        const options = line.substring(closeIdx + 1).toLowerCase();
+        groupLang = (options.match(/lang=([a-z,]+)/) || [])[1] || null;
+        groupCountry = (options.match(/region=([a-z,]+)|country=([a-z,]+)/) || [])[1] || null;
+      }
       continue;
     }
 
-    const channelRaw = line;
-    const lowerRaw = channelRaw.toLowerCase();
-    const isTelugu = lowerRaw.includes('telugu') || (groupLang && groupLang.includes('tel')) || currentGroup.toLowerCase().includes('telugu');
-    const isIndia = lowerRaw.includes('india') || (groupCountry && groupCountry.includes('in'));
+    let channelRaw = line;
+    if (line.includes(',') && !line.startsWith('http://') && !line.startsWith('https://')) {
+      const parts = line.split(',').map(p => p.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      if (parts.length > 0) {
+        const firstCol = parts[0].toUpperCase();
+        if (['GROUP', 'CATEGORY', 'SECTION'].includes(firstCol) && parts.length > 1 && ['CHANNEL', 'CHANNEL NAME', 'NAME'].includes(parts[1].toUpperCase())) {
+          continue;
+        }
+        if (['SOURCE', 'SOURCES', 'LINK', 'URL'].includes(firstCol)) {
+          if (parts.length > 1 && (parts[1].startsWith('http://') || parts[1].startsWith('https://'))) {
+            customSources.push({ url: parts[1], label: `Source ${customSources.length + 1}` });
+          }
+          continue;
+        }
+        if (parts.length >= 2) {
+          currentGroup = parts[0];
+          channelRaw = parts[1];
+        } else {
+          channelRaw = parts[0];
+        }
+      }
+    }
 
-    const tokens = normalizeTokens(channelRaw);
-    if (tokens.length === 0) continue;
+    if (isSourceSection || channelRaw.startsWith('http://') || channelRaw.startsWith('https://')) {
+      if (channelRaw.startsWith('http://') || channelRaw.startsWith('https://')) {
+        if (!customSources.some(s => s.url === channelRaw)) {
+          const isTel = channelRaw.includes('tel.m3u');
+          const isIn = channelRaw.includes('in.m3u');
+          const isSports = channelRaw.includes('sports.m3u');
+          customSources.push({
+            url: channelRaw,
+            defaultLang: isTel ? 'telugu' : undefined,
+            defaultCountry: isIn ? 'in' : undefined,
+            defaultCat: isSports ? 'sports' : undefined,
+            label: isTel ? 'Telugu Feed' : (isIn ? 'India Feed' : (isSports ? 'Sports Feed' : `Source ${customSources.length + 1}`))
+          });
+        }
+      }
+    } else {
+      const lowerRaw = channelRaw.toLowerCase();
+      const isTelugu = lowerRaw.includes('telugu') || (groupLang && groupLang.includes('tel')) || currentGroup.toLowerCase().includes('telugu');
+      const isIndia = lowerRaw.includes('india') || (groupCountry && groupCountry.includes('in'));
 
-    rules.push({
-      rawName: channelRaw,
-      displayName: channelRaw.replace(/\(.*?\)/g, '').trim(),
-      group: currentGroup,
-      tokens,
-      isTelugu,
-      isIndia
-    });
+      const tokens = normalizeTokens(channelRaw);
+      if (tokens.length === 0) continue;
+
+      rules.push({
+        rawName: channelRaw,
+        displayName: channelRaw.replace(/\(.*?\)/g, '').trim(),
+        group: currentGroup,
+        tokens,
+        isTelugu,
+        isIndia
+      });
+    }
   }
 
-  return rules;
+  const finalSources = customSources.length > 0 ? customSources : UPSTREAM_SOURCES;
+  return { sources: finalSources, rules };
 }
 
 // Fetch from all sources, filter, deduplicate, and group stream variants
 export async function buildSmartPlaylist() {
-  console.log(`[Smart Engine] Reading rules from ${INPUT_TXT_FILE}...`);
-  const targetRules = parseTargetRules(INPUT_TXT_FILE);
-  console.log(`[Smart Engine] Loaded ${targetRules.length} target channel rules across categories.`);
+  const inputFile = getAvailableInputFile();
+  console.log(`[Smart Engine] Reading rules and sources from ${inputFile}...`);
+  const { sources, rules: targetRules } = parseTargetRulesAndSources(inputFile);
+  console.log(`[Smart Engine] Loaded ${sources.length} sources and ${targetRules.length} target channel rules across categories.`);
 
   // Stream pool gathering
   const streamPool = [];
   const seenUrls = new Set();
 
-  for (const src of UPSTREAM_SOURCES) {
+  for (const src of sources) {
     try {
       console.log(`[Smart Engine] Fetching ${src.label}: ${src.url}`);
       const response = await fetch(src.url, { signal: AbortSignal.timeout(15000) });
@@ -317,11 +376,12 @@ app.get('/Custom_Playlist.m3u', async (req, res) => {
   }
 });
 
-// Serve Channels.txt directly
+// Serve Channels.txt or Channels.csv directly
 app.get('/Channels.txt', (req, res) => {
-  if (fs.existsSync(INPUT_TXT_FILE)) {
+  const activeFile = getAvailableInputFile();
+  if (fs.existsSync(activeFile)) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.sendFile(INPUT_TXT_FILE);
+    res.sendFile(activeFile);
   } else {
     res.status(404).send('');
   }
@@ -334,7 +394,8 @@ app.post('/api/refresh-playlist', async (req, res) => {
     res.json({
       success: true,
       matchedCount: channels.length,
-      channelsCount: channels.length
+      channelsCount: channels.length,
+      channels
     });
   } catch (err) {
     console.error('Error refreshing playlist:', err);
