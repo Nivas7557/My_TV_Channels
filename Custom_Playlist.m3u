@@ -5,8 +5,8 @@ https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1/live.livx/playlist.
 http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_xtra_1_hd/index.m3u8
 #EXTINF:-1 group-title="Entertainment Group" tvg-chno="30" tvg-logo="https://i.imgur.com/5c9PVS0.png" tvg-name="Star Maa HD" quality-variants="720p HD",Star Maa HD (720p HD)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starmaa1.smil/chunklist_b2628000.m3u8
-#EXTINF:-1 group-title="Entertainment Group" tvg-chno="40" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png" tvg-name="Zee Telugu HD" quality-variants="720p HD",Zee Telugu HD (720p HD)
-https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeTeluguHD.m3u8
+#EXTINF:-1 group-title="Entertainment Group" tvg-chno="40" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0023178R.png?lock=720x540" tvg-name="Zee Telugu HD" quality-variants="720p HD",Zee Telugu HD (720p HD)
+https://d116gfrn8orazi.cloudfront.net/index.m3u8?akes=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NjcxOTc5NzJ9.O4qmdMPbHwKrCg6hFXvD70vjSPWKQd0a7NrjmFdeMB8
 #EXTINF:-1 group-title="Entertainment Group" tvg-chno="50" tvg-logo="https://sund-images.sunnxt.com/194396/300x300_SunGemini_194396_22c18c1e-7eb9-4855-9c4e-12e109911559.png" tvg-name="Sun Gemini" quality-variants="576p SD",Sun Gemini (576p SD)
 http://ptuf.ridsys.in/riptv/live/GEMINI_TV/index.m3u8
 #EXTINF:-1 group-title="Entertainment Group" tvg-chno="60" tvg-logo="https://i.imgur.com/pFNCRnf.png" tvg-name="ETV Telugu HD" quality-variants="1080p FHD | Auto / Live",ETV Telugu HD (1080p FHD)
@@ -31,7 +31,7 @@ https://cc-szivnms4rlah6.akamaized.net/WWBI/Amagi/ETV_Music_IN/playlist.m3u8
 https://cc-szivnms4rlah6.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-szivnms4rlah6/WWBI/Amagi/ETV_Music_IN/playlist.m3u8
 #EXTINF:-1 group-title="Movies & Music (Telugu)" tvg-chno="160" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RAJ_MUSIX_TELUGU/images/LOGO_HD/image.png" tvg-name="Raj Musix Telugu" quality-variants="720p HD",Raj Musix Telugu (720p HD)
 https://cdn.pishow.tv/ott/live/1213/master.m3u8
-#EXTINF:-1 group-title="English Movie Group" tvg-chno="170" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_KHUSHBOO_BANGLA/images/LOGO_HD/image.png" tvg-name="HBO" quality-variants="1080p FHD | 720p HD | 576p SD | Auto / Live",HBO (1080p FHD)
+#EXTINF:-1 group-title="English Movie Group" tvg-chno="170" tvg-logo="https://i.ibb.co/yF9MPTDK/blyflx.png" tvg-name="HBO" quality-variants="1080p FHD | 720p HD | 576p SD | Auto / Live",HBO (1080p FHD)
 https://jmp2.uk/stvp-IN46000140Q
 #EXTINF:-1 group-title="English Movie Group" tvg-chno="180" tvg-logo="https://dtil.tmsimg.com/assets/s143826_ld_h15_aa.png?lock=720x540" tvg-name="Star Movies" quality-variants="720p HD | Auto / Live",Star Movies (720p HD)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8
@@ -53,7 +53,7 @@ https://cdn2.in/SteelbirdMusicTVhls/live.m3u8
 https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8
 #EXTINF:-1 group-title="Music Group" tvg-chno="270" tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yupptvnew/content/common/logos/channel/logos/zingabad.png" tvg-name="Zing" quality-variants="1080p FHD | 720p HD | Auto / Live",Zing (1080p FHD)
 https://stream.ottlive.co.in/zingabad/index.m3u8
-#EXTINF:-1 group-title="Music Group" tvg-chno="280" tvg-logo="https://i.imgur.com/zDiIhdN.png" tvg-name="Music India" quality-variants="1080p FHD | 720p HD | 576p SD | Auto / Live",Music India (1080p FHD)
+#EXTINF:-1 group-title="Music Group" tvg-chno="280" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/7X_Music.png" tvg-name="Music India" quality-variants="1080p FHD | 720p HD | 576p SD | Auto / Live",Music India (1080p FHD)
 https://7xshreeshyam.akamaized.net/7XPunjabi/index.m3u8
 #EXTINF:-1 group-title="Music Group" tvg-chno="290" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_TOTAL_TV/images/LOGO_HD/image.png" tvg-name="VH1" quality-variants="1080p FHD | 720p HD | Auto / Live",VH1 (1080p FHD)
 https://d2lk5u59tns74c.cloudfront.net/out/v1/4836fb71b5764f70ab1f3815e0295dfd/index.m3u8
@@ -61,7 +61,7 @@ https://d2lk5u59tns74c.cloudfront.net/out/v1/4836fb71b5764f70ab1f3815e0295dfd/in
 http://176.118.197.101/1HD/index.m3u8
 #EXTINF:-1 group-title="Music Group" tvg-chno="310" tvg-logo="https://radio7note.com/img/favicon/android-icon-192x192.png" tvg-name="7 RadioVisione" quality-variants="720p HD",7 RadioVisione (720p HD)
 https://stream10.xdevel.com/video1s976543-1932/stream/playlist.m3u8
-#EXTINF:-1 group-title="News Group" tvg-chno="320" tvg-logo="https://i.imgur.com/dZA4gel.png" tvg-name="TV9 Telugu" quality-variants="1080p FHD | 720p HD | Auto / Live",TV9 Telugu (1080p FHD)
+#EXTINF:-1 group-title="News Group" tvg-chno="320" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_TV9_TELUGU_NEWS/images/LOGO_HD/image.png" tvg-name="TV9 Telugu" quality-variants="1080p FHD | 720p HD | Auto / Live",TV9 Telugu (1080p FHD)
 https://amg01106-amg01106c4-amgplt0747.playout.now3.amagi.tv/amg01106c4/hls.m3u8
 #EXTINF:-1 group-title="News Group" tvg-chno="330" tvg-logo="https://i.imgur.com/WqTIoWS.png" tvg-name="NTV Telugu" quality-variants="1080p FHD",NTV Telugu (1080p FHD)
 https://mumbai-edge.smartplaytv.in/NTVTelugu/index.m3u8
@@ -73,14 +73,14 @@ https://stream.ottlive.co.in/abnandhrajyothycdn/index.m3u8
 https://cdn.pishow.tv/ott/live/387/master.m3u8
 #EXTINF:-1 group-title="News Group" tvg-chno="370" tvg-logo="https://i.imgur.com/pFNCRnf.png" tvg-name="ETV Andhra Pradesh" quality-variants="1080p FHD",ETV Andhra Pradesh (1080p FHD)
 https://dydgqt7gwzwgp.cloudfront.net/v1/fbb2721f72d04c66a545fee9ca8c728c/airtFED4D.m3u8
-#EXTINF:-1 group-title="News Group" tvg-chno="380" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_10TV/images/LOGO_HD/image.png" tvg-name="10 TV" quality-variants="1080p FHD | 720p HD | 576p SD | Auto / Live",10 TV (1080p FHD)
+#EXTINF:-1 group-title="News Group" tvg-chno="380" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Big_TV.png" tvg-name="10 TV" quality-variants="1080p FHD | 720p HD | 576p SD | Auto / Live",10 TV (1080p FHD)
 https://stream.ottlive.co.in/bigtv/index.m3u8
 #EXTINF:-1 group-title="News Group" tvg-chno="390" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0023178R.png?lock=720x540" tvg-name="Zee Telugu News" quality-variants="720p HD",Zee Telugu News (720p HD)
 https://d116gfrn8orazi.cloudfront.net/index.m3u8?akes=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NjcxOTc5NzJ9.O4qmdMPbHwKrCg6hFXvD70vjSPWKQd0a7NrjmFdeMB8
 #EXTINF:-1 group-title="News Group" tvg-chno="400" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/ETV_News.png" tvg-name="ETV News" quality-variants="1080p FHD | 720p HD",ETV News (1080p FHD)
 https://cc-3448kp65yhc5w.akamaized.net/WWBI/Amagi/ETV_News_IN/playlist.m3u8
 #EXTINF:-1 group-title="News Group" tvg-chno="410" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/I_News.png" tvg-name="INews" quality-variants="1080p FHD | 720p HD | 576p SD",INews (1080p FHD)
-https://cdn.haititivi.com/website/haitinews/index.m3u8
+https://live.i-news.tv/hls/stream.m3u8
 #EXTINF:-1 group-title="News Group" tvg-chno="420" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Prime_9_News.png" tvg-name="Prime9 News" quality-variants="1080p FHD",Prime9 News (1080p FHD)
 https://mumbai-edge.smartplaytv.in/Prime9News/index.m3u8
 #EXTINF:-1 group-title="News Group" tvg-chno="430" tvg-logo="https://i.imgur.com/buT76vR.png" tvg-name="Mahaa News" quality-variants="1080p FHD",Mahaa News (1080p FHD)
