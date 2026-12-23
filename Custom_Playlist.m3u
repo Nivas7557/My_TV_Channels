@@ -103,5 +103,7 @@ https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/a3e6a5fec4354ec4ae0ca5ed539ff641/in
 https://mumbai-edge.smartplaytv.in/PMC/index.m3u8
 #EXTINF:-1 group-title="Religious Group" tvg-chno="520" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/CVR_OM_Spiritual.png" tvg-name="CVR OM Spiritual" quality-variants="576p SD",CVR OM Spiritual (576p SD)
 https://fta.ektv.in/live/705/master.m3u8
-#EXTINF:-1 group-title="Documentary Group" tvg-chno="530" tvg-logo="https://dtil.tmsimg.com/assets/s143133_ld_h15_aa.png?lock=720x540" tvg-name="History TV18" quality-variants="1080p FHD",History TV18 (1080p FHD)
+#EXTINF:-1 group-title="Documentary Group" tvg-chno="530" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG002E9L1W.png?lock=720x540" tvg-name="Discovery Channel" quality-variants="1080p FHD | 576p SD",Discovery Channel (1080p FHD)
+http://45.251.32.131:8096/DISCOVERY_HD/index.m3u8
+#EXTINF:-1 group-title="Documentary Group" tvg-chno="540" tvg-logo="https://dtil.tmsimg.com/assets/s143133_ld_h15_aa.png?lock=720x540" tvg-name="History TV18" quality-variants="1080p FHD",History TV18 (1080p FHD)
 https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8
