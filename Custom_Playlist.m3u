@@ -35,7 +35,7 @@ https://cdn.pishow.tv/ott/live/1213/master.m3u8
 https://jmp2.uk/stvp-IN46000140Q
 #EXTINF:-1 group-title="English Movie Group" tvg-chno="180" tvg-logo="https://dtil.tmsimg.com/assets/s143826_ld_h15_aa.png?lock=720x540" tvg-name="Star Movies" quality-variants="720p HD | Auto / Live",Star Movies (720p HD)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8
-#EXTINF:-1 group-title="English Movie Group" tvg-chno="190" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_MOVIES_NOW/images/LOGO_HD/image.png" tvg-name="Movies Now" quality-variants="720p HD",Movies Now (720p HD)
+#EXTINF:-1 group-title="English Movie Group" tvg-chno="190" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_MOVIES_NOW/images/LOGO_HD/image.png" tvg-name="Movies Now" quality-variants="720p HD | Auto / Live",Movies Now (720p HD)
 http://27.124.71.27/Movies_Now/index.m3u8
 #EXTINF:-1 group-title="English Movie Group" tvg-chno="200" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Cinemax_2016.svg/960px-Cinemax_2016.svg.png" tvg-name="Cinemax  West" quality-variants="720p HD",Cinemax  West (720p HD)
 http://23.237.104.106:8080/USA_CINEMAX_WEST/index.m3u8
