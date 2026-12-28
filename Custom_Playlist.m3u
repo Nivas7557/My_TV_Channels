@@ -87,7 +87,7 @@ https://mumbai-edge.smartplaytv.in/Prime9News/index.m3u8
 https://mumbai-edge.smartplaytv.in/MahaNews/index.m3u8
 #EXTINF:-1 group-title="Kids / Animation" tvg-chno="440" tvg-logo="https://i.imgur.com/TKhRlrR.png" tvg-name="Sonic" quality-variants="720p HD",Sonic (720p HD)
 https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2260
-#EXTINF:-1 group-title="Kids / Animation" tvg-chno="450" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Discovery_Kids_2021_2D_sin_wordmark.svg/960px-Discovery_Kids_2021_2D_sin_wordmark.svg.png" tvg-name="Discovery Kids" quality-variants="1080p FHD | 720p HD",Discovery Kids (1080p FHD)
+#EXTINF:-1 group-title="Kids / Animation" tvg-chno="450" tvg-logo="https://i.imgur.com/0iNQvoL.png" tvg-name="Discovery Kids" quality-variants="1080p FHD | 720p HD | 576p SD",Discovery Kids (1080p FHD)
 http://181.224.200.5:2277/play/a00o/index.m3u8
 #EXTINF:-1 group-title="Religious Group" tvg-chno="460" tvg-logo="https://upload.wikimedia.org/wikipedia/en/6/61/Bhakthi_TV_logo.jpg" tvg-name="Bhakthi TV" quality-variants="720p HD",Bhakthi TV (720p HD)
 https://cdn.pishow.tv/ott/live/397/master.m3u8
