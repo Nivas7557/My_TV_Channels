@@ -3,9 +3,9 @@
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1/live.livx/playlist.m3u8
 #EXTINF:-1 group-title="Sports Channels" tvg-chno="20" tvg-logo="https://i.ibb.co/HT49GPmB/XTRA-2.png" tvg-name="beIN SPORTS XTRA" quality-variants="1080p FHD",beIN SPORTS XTRA (1080p FHD)
 https://bein-xtra-bein.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="Entertainment Group" tvg-chno="30" tvg-logo="https://i.imgur.com/5c9PVS0.png" tvg-name="Star Maa HD" quality-variants="720p HD",Star Maa HD (720p HD)
+#EXTINF:-1 group-title="Entertainment Group" tvg-chno="30" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_STAR_MAA_HD/images/LOGO_HD/image.png" tvg-name="Star Maa HD" quality-variants="720p HD",Star Maa HD (720p HD)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starmaa1.smil/chunklist_b2628000.m3u8
-#EXTINF:-1 group-title="Entertainment Group" tvg-chno="40" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png" tvg-name="Zee Telugu HD" quality-variants="720p HD",Zee Telugu HD (720p HD)
+#EXTINF:-1 group-title="Entertainment Group" tvg-chno="40" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0022S99J.png?lock=720x540" tvg-name="Zee Telugu HD" quality-variants="720p HD",Zee Telugu HD (720p HD)
 https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeTeluguHD.m3u8
 #EXTINF:-1 group-title="Entertainment Group" tvg-chno="50" tvg-logo="https://sund-images.sunnxt.com/194396/300x300_SunGemini_194396_22c18c1e-7eb9-4855-9c4e-12e109911559.png" tvg-name="Sun Gemini" quality-variants="576p SD",Sun Gemini (576p SD)
 http://ptuf.ridsys.in/riptv/live/GEMINI_TV/index.m3u8
@@ -35,7 +35,7 @@ https://cdn.pishow.tv/ott/live/1213/master.m3u8
 https://jmp2.uk/stvp-IN46000140Q
 #EXTINF:-1 group-title="English Movie Group" tvg-chno="180" tvg-logo="https://dtil.tmsimg.com/assets/s143826_ld_h15_aa.png?lock=720x540" tvg-name="Star Movies" quality-variants="720p HD | Auto / Live",Star Movies (720p HD)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8
-#EXTINF:-1 group-title="English Movie Group" tvg-chno="190" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_MOVIES_NOW/images/LOGO_HD/image.png" tvg-name="Movies Now" quality-variants="720p HD | Auto / Live",Movies Now (720p HD)
+#EXTINF:-1 group-title="English Movie Group" tvg-chno="190" tvg-logo="https://dtil.tmsimg.com/assets/s147571_ld_h15_aa.png?lock=720x540" tvg-name="Movies Now" quality-variants="720p HD | Auto / Live",Movies Now (720p HD)
 http://27.124.71.27/Movies_Now/index.m3u8
 #EXTINF:-1 group-title="English Movie Group" tvg-chno="200" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Cinemax_2016.svg/960px-Cinemax_2016.svg.png" tvg-name="Cinemax  West" quality-variants="720p HD",Cinemax  West (720p HD)
 http://23.237.104.106:8080/USA_CINEMAX_WEST/index.m3u8
